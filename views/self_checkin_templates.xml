@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="self_checkin_page" name="Self Check-in Kiosk">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+                <title>Self Check-in</title>
+                <style>
+                    * { box-sizing: border-box; }
+                    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; min-height: 100vh; background: #f3f4f6; }
+                    .nail-selfcheckin { max-width: 420px; margin: 0 auto; }
+                    .nail-step { display: none; }
+                    .nail-step.active { display: block; }
+                    .nail-step h2 { font-size: 1.4rem; margin-bottom: 1rem; color: #1f2937; }
+                    .nail-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+                    .nail-keypad button { height: 56px; font-size: 1.5rem; border: 1px solid #d1d5db; border-radius: 12px; background: #fff; cursor: pointer; }
+                    .nail-keypad button:active { background: #e5e7eb; }
+                    .nail-input { width: 100%; padding: 14px; font-size: 1.25rem; border: 2px solid #d1d5db; border-radius: 8px; margin-bottom: 12px; }
+                    .nail-btn { width: 100%; padding: 16px; font-size: 1.1rem; border: none; border-radius: 10px; background: #7c3aed; color: #fff; cursor: pointer; margin-top: 12px; }
+                    .nail-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+                    .nail-btn.secondary { background: #6b7280; }
+                    .nail-services { list-style: none; padding: 0; margin: 0; }
+                    .nail-services li { padding: 14px; border: 2px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; background: #fff; }
+                    .nail-services li.selected { border-color: #7c3aed; background: #f5f3ff; }
+                    .nail-services li input { width: 20px; height: 20px; flex-shrink: 0; }
+                    .nail-result { text-align: center; padding: 2rem 0; }
+                    .nail-result .number { font-size: 4rem; font-weight: bold; color: #7c3aed; line-height: 1.2; }
+                    .nail-result .label { font-size: 1.1rem; color: #6b7280; margin-top: 8px; }
+                </style>
+            </head>
+            <body>
+                <div id="nail_selfcheckin_app" class="nail-selfcheckin">
+                    <div class="nail-step active" data-step="1">
+                        <h2>Bước 1: Nhập số điện thoại</h2>
+                        <input type="tel" id="nail_phone" class="nail-input" placeholder="Số điện thoại" readonly="readonly"/>
+                        <div class="nail-keypad" id="nail_keypad">
+                            <button type="button" class="key-num" data-num="1">1</button>
+                            <button type="button" class="key-num" data-num="2">2</button>
+                            <button type="button" class="key-num" data-num="3">3</button>
+                            <button type="button" class="key-num" data-num="4">4</button>
+                            <button type="button" class="key-num" data-num="5">5</button>
+                            <button type="button" class="key-num" data-num="6">6</button>
+                            <button type="button" class="key-num" data-num="7">7</button>
+                            <button type="button" class="key-num" data-num="8">8</button>
+                            <button type="button" class="key-num" data-num="9">9</button>
+                            <button type="button" class="key-num" data-num="0">0</button>
+                            <button type="button" class="key-del" id="nail_key_del">⌫</button>
+                            <button type="button" class="nail-btn" id="nail_btn_step1">Tiếp</button>
+                        </div>
+                    </div>
+                    <div class="nail-step" data-step="2">
+                        <h2>Bước 2: Thông tin của bạn</h2>
+                        <input type="text" id="nail_name" class="nail-input" placeholder="Họ tên *"/>
+                        <input type="tel" id="nail_phone2" class="nail-input" placeholder="Số điện thoại"/>
+                        <input type="email" id="nail_email" class="nail-input" placeholder="Email (tùy chọn)"/>
+                        <button type="button" class="nail-btn secondary" id="nail_btn_back2">Quay lại</button>
+                        <button type="button" class="nail-btn" id="nail_btn_step2">Tiếp</button>
+                    </div>
+                    <div class="nail-step" data-step="3">
+                        <h2>Bước 3: Chọn dịch vụ</h2>
+                        <ul class="nail-services" id="nail_services">
+                            <t t-foreach="products" t-as="p">
+                                <li t-att-data-id="p.id">
+                                    <input type="checkbox" t-att-data-id="p.id"/>
+                                    <span t-field="p.name"/> — <t t-esc="'%.0f' % p.list_price"/> đ
+                                </li>
+                            </t>
+                        </ul>
+                        <button type="button" class="nail-btn secondary" id="nail_btn_back3">Quay lại</button>
+                        <button type="button" class="nail-btn" id="nail_btn_submit">Xác nhận check-in</button>
+                    </div>
+                    <div class="nail-step" data-step="4">
+                        <div class="nail-result">
+                            <div class="number" id="nail_queue_number">—</div>
+                            <div class="label">Số thứ tự của bạn hôm nay</div>
+                            <div class="label" id="nail_booking_name"></div>
+                            <button type="button" class="nail-btn" id="nail_btn_new" style="margin-top: 2rem;">Check-in khách mới</button>
+                        </div>
+                    </div>
+                </div>
+                <script>
+                    (function() {
+                        var products = <t t-raw="products_json"/>;
+                        var step = 1;
+                        var phoneVal = '';
+
+                        function showStep(n) {
+                            document.querySelectorAll('.nail-step').forEach(function(el) { el.classList.remove('active'); });
+                            var s = document.querySelector('.nail-step[data-step="' + n + '"]');
+                            if (s) s.classList.add('active');
+                            step = n;
+                        }
+
+                        var phoneInput = document.getElementById('nail_phone');
+                        document.querySelectorAll('.key-num').forEach(function(btn) {
+                            btn.addEventListener('click', function() {
+                                phoneVal += this.getAttribute('data-num');
+                                phoneInput.value = phoneVal;
+                            });
+                        });
+                        document.getElementById('nail_key_del').addEventListener('click', function() {
+                            phoneVal = phoneVal.slice(0, -1);
+                            phoneInput.value = phoneVal;
+                        });
+
+                        document.getElementById('nail_btn_step1').addEventListener('click', function() {
+                            document.getElementById('nail_phone2').value = phoneInput.value;
+                            showStep(2);
+                        });
+
+                        document.getElementById('nail_btn_back2').addEventListener('click', function() { showStep(1); });
+                        document.getElementById('nail_btn_step2').addEventListener('click', function() {
+                            var name = document.getElementById('nail_name').value.trim();
+                            if (!name) { alert('Vui lòng nhập họ tên.'); return; }
+                            showStep(3);
+                        });
+
+                        document.getElementById('nail_btn_back3').addEventListener('click', function() { showStep(2); });
+
+                        document.getElementById('nail_btn_submit').addEventListener('click', function() {
+                            var name = document.getElementById('nail_name').value.trim() || 'Khách';
+                            var phone = document.getElementById('nail_phone2').value.trim();
+                            var email = document.getElementById('nail_email').value.trim();
+                            var ids = [];
+                            document.querySelectorAll('#nail_services input:checked').forEach(function(cb) {
+                                ids.push(parseInt(cb.getAttribute('data-id'), 10));
+                            });
+                            var btn = this;
+                            btn.disabled = true;
+                            btn.textContent = 'Đang xử lý...';
+                            fetch('/nail/self_checkin/submit', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    jsonrpc: '2.0',
+                                    method: 'call',
+                                    params: { phone: phone, name: name, email: email, product_ids: ids },
+                                    id: 1
+                                })
+                            }).then(function(r) { return r.json(); }).then(function(data) {
+                                var res = data.result || (data.error &amp;&amp; data.error.data ? {} : {});
+                                if (data.error) { alert(data.error.data.message || 'Có lỗi.'); return; }
+                                document.getElementById('nail_queue_number').textContent = res.queue_number || '—';
+                                document.getElementById('nail_booking_name').textContent = res.booking_name ? 'Mã: ' + res.booking_name : '';
+                                showStep(4);
+                            }).catch(function() {
+                                alert('Có lỗi. Vui lòng thử lại.');
+                            }).finally(function() {
+                                btn.disabled = false;
+                                btn.textContent = 'Xác nhận check-in';
+                            });
+                        });
+
+                        document.getElementById('nail_btn_new').addEventListener('click', function() {
+                            phoneVal = '';
+                            phoneInput.value = '';
+                            document.getElementById('nail_name').value = '';
+                            document.getElementById('nail_phone2').value = '';
+                            document.getElementById('nail_email').value = '';
+                            document.querySelectorAll('#nail_services input').forEach(function(cb) { cb.checked = false; });
+                            document.querySelectorAll('#nail_services li').forEach(function(li) { li.classList.remove('selected'); });
+                            showStep(1);
+                        });
+
+                        document.querySelectorAll('#nail_services li').forEach(function(li) {
+                            li.addEventListener('click', function(e) {
+                                var cb = this.querySelector('input');
+                                if (e.target !== cb) {
+                                    cb.checked = !cb.checked;
+                                    this.classList.toggle('selected', cb.checked);
+                                } else {
+                                    this.classList.toggle('selected', cb.checked);
+                                }
+                            });
+                        });
+                    })();
+                </script>
+            </body>
+        </html>
+    </template>
+</odoo>

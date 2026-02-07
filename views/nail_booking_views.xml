@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search -->
+    <record id="view_nail_booking_search" model="ir.ui.view">
+        <field name="name">nail.booking.search</field>
+        <field name="model">nail.booking</field>
+        <field name="arch" type="xml">
+            <search string="Tìm booking">
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="partner_id"/>
+                <field name="technician_id"/>
+                <filter string="Nháp" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Đã xác nhận" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Đang chờ" name="checked_in" domain="[('state', '=', 'checked_in')]"/>
+                <filter string="Đang phục vụ" name="in_service" domain="[('state', '=', 'in_service')]"/>
+                <filter string="Trong hàng chờ (Queue)" name="in_queue" domain="['|', ('state', '=', 'checked_in'), ('state', '=', 'in_service')]"/>
+                <filter string="Hoàn thành" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="Đã thanh toán" name="paid" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter string="Walk-in" name="walk_in" domain="[('source', '=', 'walk_in')]"/>
+                <filter string="Điện thoại" name="phone" domain="[('source', '=', 'phone')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Trạng thái" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Thợ" name="group_technician" context="{'group_by': 'technician_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- List -->
+    <record id="view_nail_booking_list" model="ir.ui.view">
+        <field name="name">nail.booking.list</field>
+        <field name="model">nail.booking</field>
+        <field name="arch" type="xml">
+            <list string="Booking" multi_edit="1" create="1" delete="1" editable="bottom">
+                <field name="queue_sequence" column_invisible="1"/>
+                <field name="name"/>
+                <field name="customer_name"/>
+                <field name="customer_phone"/>
+                <field name="source"/>
+                <field name="state" decoration-info="state == 'confirmed'" decoration-warning="state in ('checked_in', 'in_service')" decoration-success="state in ('done', 'paid')"/>
+                <field name="technician_id"/>
+                <field name="amount_total"/>
+                <field name="estimated_duration"/>
+                <field name="check_in_date"/>
+                <field name="estimated_wait_minutes"/>
+                <field name="booking_date"/>
+                <field name="preferred_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- List for lines (model nail.booking.line) - Odoo 18 dùng list thay tree -->
+    <record id="view_nail_booking_line_tree" model="ir.ui.view">
+        <field name="name">nail.booking.line.list</field>
+        <field name="model">nail.booking.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="1" delete="1">
+                <field name="product_id"/>
+                <field name="name"/>
+                <field name="product_uom_qty"/>
+                <field name="price_unit"/>
+                <field name="duration"/>
+                <field name="price_subtotal"/>
+                <field name="technician_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form -->
+    <record id="view_nail_booking_form" model="ir.ui.view">
+        <field name="name">nail.booking.form</field>
+        <field name="model">nail.booking</field>
+        <field name="arch" type="xml">
+            <form string="Booking">
+                <header>
+                    <button name="action_confirm" string="Xác nhận" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_check_in" string="Check-in" type="object" class="oe_highlight" invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="action_start_service" string="Bắt đầu phục vụ" type="object" invisible="state != 'checked_in'"/>
+                    <button name="action_done" string="Hoàn thành" type="object" invisible="state != 'in_service'"/>
+                    <button name="action_paid" string="Đã thanh toán" type="object" invisible="state != 'done'"/>
+                    <button name="action_cancel" string="Hủy" type="object" invisible="state in ('cancel', 'paid')"/>
+                    <button name="action_reopen" string="Mở lại" type="object" invisible="state != 'cancel'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,checked_in,in_service,done,paid"/>
+                    </div>
+                    <widget name="web_ribbon" title="Đã hủy" bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1" class="oe_inline"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Khách hàng">
+                            <field name="partner_id" options="{'no_create': False}"/>
+                            <field name="customer_name"/>
+                            <field name="customer_phone"/>
+                            <field name="source"/>
+                        </group>
+                        <group string="Trạng thái &amp; Thợ">
+                            <field name="state"/>
+                            <field name="technician_id"/>
+                            <field name="queue_sequence" invisible="state != 'checked_in'"/>
+                            <field name="check_in_date" invisible="state not in ('checked_in', 'in_service', 'done', 'paid')"/>
+                            <field name="estimated_wait_minutes" invisible="state != 'checked_in'"/>
+                            <field name="pos_order_id" readonly="1" invisible="state != 'paid'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Ngày">
+                            <field name="booking_date"/>
+                            <field name="preferred_date"/>
+                        </group>
+                        <group string="Tổng">
+                            <field name="amount_total"/>
+                            <field name="estimated_duration"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Dịch vụ" name="lines">
+                            <field name="line_ids"/>
+                        </page>
+                        <page string="Ghi chú" name="notes">
+                            <field name="notes" placeholder="Design, màu, yêu cầu đặc biệt…" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: Danh sách Booking -->
+    <record id="action_nail_booking_list" model="ir.actions.act_window">
+        <field name="name">Booking / Đặt lịch</field>
+        <field name="res_model">nail.booking</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_nail_booking_search"/>
+        <field name="context">{'default_source': 'phone'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có booking nào
+            </p>
+            <p>
+                Tạo booking: Walk-in, Đặt qua điện thoại, hoặc (phase 2) Online.
+                Thông tin: Khách hàng, Dịch vụ, Thời gian ước tính, Giá, Thợ (tùy chọn), Ghi chú.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Thêm booking (mở form dạng popup) -->
+    <record id="action_nail_booking_form_popup" model="ir.actions.act_window">
+        <field name="name">Thêm booking</field>
+        <field name="res_model">nail.booking</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_source': 'walk_in'}</field>
+    </record>
+
+    <!-- Action: Check-in tại quầy (mở wizard) -->
+    <record id="action_nail_checkin_wizard" model="ir.actions.act_window">
+        <field name="name">Check-in tại quầy</field>
+        <field name="res_model">nail.checkin.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

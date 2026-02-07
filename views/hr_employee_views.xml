@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form view for commission settings -->
+    <record id="view_employee_form_commission" model="ir.ui.view">
+        <field name="name">hr.employee.form.commission</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_ids']" position="after">
+                <group string="Commission Settings">
+                    <group>
+                        <field name="is_technician"/>
+                        <field name="default_commission_type" 
+                               invisible="not is_technician"/>
+                        <field name="default_commission_value" 
+                               invisible="not is_technician"/>
+                    </group>
+                    <group>
+                        <field name="total_commission" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- List view for nail technicians -->
+    <record id="view_nail_technician_tree" model="ir.ui.view">
+        <field name="name">nail.technician.tree</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <list string="Nail Technicians" create="true" delete="false">
+                <field name="name"/>
+                <field name="barcode"/>
+                <field name="is_technician" readonly="1"/>
+                <field name="default_commission_type"/>
+                <field name="default_commission_value"/>
+                <field name="total_commission"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search view for nail technicians -->
+    <record id="view_nail_technician_search" model="ir.ui.view">
+        <field name="name">nail.technician.search</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <search string="Nail Technicians">
+                <field name="name" string="Tên thợ"/>
+                <field name="barcode" string="Barcode"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <separator/>
+                <filter string="Là thợ" name="is_technician" domain="[('is_technician', '=', True)]"/>
+                <filter string="Có commission %" name="has_percent_commission" domain="[('default_commission_type', '=', 'percent')]"/>
+                <filter string="Có commission cố định" name="has_fixed_commission" domain="[('default_commission_type', '=', 'fixed')]"/>
+                <separator/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Phòng ban" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Vị trí" name="group_job" context="{'group_by': 'job_id'}"/>
+                    <filter string="Loại commission" name="group_commission_type" context="{'group_by': 'default_commission_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for nail technician management -->
+    <record id="action_nail_technicians" model="ir.actions.act_window">
+        <field name="name">Quản lý thợ</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_technician', '=', True)]</field>
+        <field name="context">{
+            'default_is_technician': True,
+            'default_default_commission_type': 'percent'
+        }</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_nail_technician_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('hr.view_employee_form')})
+        ]"/>
+        <field name="search_view_id" ref="view_nail_technician_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo thợ nail mới
+            </p>
+            <p>
+                Quản lý danh sách thợ nail và thiết lập commission mặc định cho từng thợ.
+                Bạn có thể thiết lập commission theo % hoặc số tiền cố định.
+            </p>
+        </field>
+    </record>
+</odoo>

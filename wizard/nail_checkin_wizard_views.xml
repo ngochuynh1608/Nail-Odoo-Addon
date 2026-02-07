@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_nail_checkin_wizard_form" model="ir.ui.view">
+        <field name="name">nail.checkin.wizard.form</field>
+        <field name="model">nail.checkin.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Check-in tại quầy">
+                <group>
+                    <group string="Tìm khách (SĐT / Tên)">
+                        <field name="search_phone" placeholder="Số điện thoại"/>
+                        <field name="search_name" placeholder="Tên khách"/>
+                        <button name="action_search" string="Tìm kiếm" type="object" class="btn-primary"/>
+                    </group>
+                </group>
+                <group invisible="not booking_ids">
+                    <group string="Kết quả – chọn 1 booking">
+                        <field name="booking_ids" readonly="1" nolabel="1" colspan="2">
+                            <list decoration-muted="state in ('done', 'paid', 'cancel')" create="0" delete="0">
+                                <field name="name"/>
+                                <field name="customer_name"/>
+                                <field name="customer_phone"/>
+                                <field name="state"/>
+                                <field name="booking_date"/>
+                            </list>
+                        </field>
+                        <field name="booking_id" domain="[('id', 'in', booking_ids)]" options="{'no_create': True}"/>
+                        <button name="action_check_in" string="CHECK-IN" type="object" class="oe_highlight" invisible="not booking_id"/>
+                    </group>
+                </group>
+                <group string="Walk-in – thêm nhanh (không cần account)">
+                    <field name="walkin_name" placeholder="Tên khách"/>
+                    <field name="walkin_phone" placeholder="SĐT"/>
+                    <field name="walkin_notes" placeholder="Ghi chú" colspan="2"/>
+                    <button name="action_walkin_create" string="Thêm Walk-in và Check-in" type="object" class="btn-primary"/>
+                </group>
+                <footer>
+                    <button string="Đóng" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

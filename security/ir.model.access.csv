@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pos_commission_rule,pos.commission.rule,model_pos_commission_rule,base.group_user,1,1,1,1
+access_pos_commission_rule_technician,pos.commission.rule.technician,model_pos_commission_rule_technician,base.group_user,1,1,1,1
+access_pos_technician_commission,pos.technician.commission,model_pos_technician_commission,base.group_user,1,0,0,0
+access_pos_technician_commission_manager,pos.technician.commission.manager,model_pos_technician_commission,point_of_sale.group_pos_manager,1,1,1,1

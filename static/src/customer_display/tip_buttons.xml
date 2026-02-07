@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_commission_nail.CustomerDisplayTipButtons" owl="1">
+        <div class="customer-display-tip-buttons p-3 bg-white rounded-3 m-3">
+            <div class="text-center mb-3">
+                <h5 class="fw-bold">Chọn Tip</h5>
+            </div>
+            
+            <!-- Percent Options -->
+            <div class="mb-3">
+                <div class="d-flex gap-2 mb-2">
+                    <t t-foreach="tipOptions" t-as="percent" t-key="percent">
+                        <button 
+                            class="btn flex-fill"
+                            t-att-class="getPercentButtonClass(percent)"
+                            t-on-click="() => selectPercent(percent)">
+                            <t t-esc="percent"/>%
+                        </button>
+                    </t>
+                </div>
+            </div>
+
+            <!-- Custom Amount -->
+            <div class="mb-3">
+                <button 
+                    class="btn w-100"
+                    t-att-class="getCustomButtonClass"
+                    t-on-click="selectCustom">
+                    Tùy chỉnh
+                </button>
+                <div t-if="state.showCustomInput" class="mt-2">
+                    <div class="input-group">
+                        <input 
+                            type="number" 
+                            class="form-control" 
+                            placeholder="Nhập số tiền tip"
+                            t-model="state.customAmount"
+                            t-on-input="onCustomAmountChange"
+                            min="0"
+                            step="0.01"/>
+                        <button 
+                            class="btn btn-primary"
+                            t-att-disabled="isTipDisabled"
+                            t-on-click="onCustomAmountConfirm">
+                            Xác nhận
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculated Tip Display -->
+            <div t-if="calculatedTip > 0" class="alert alert-info text-center">
+                <div class="fw-bold">Tip: <t t-esc="formatCurrency(calculatedTip)"/></div>
+            </div>
+        </div>
+    </t>
+</templates>

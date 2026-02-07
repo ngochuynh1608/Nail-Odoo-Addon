@@ -1,0 +1,88 @@
+/* POS Commission Nail - Styles */
+
+.technician-btn-container {
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
+.o_select_technician_button {
+    font-weight: 500;
+}
+
+.technician-badge {
+    font-size: 11px;
+    color: #875a7b;
+    padding: 2px 6px;
+    background: #f0e6ed;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.technician-badge button {
+    border: none;
+    background: none;
+    color: #875a7b;
+    padding: 0 2px;
+    cursor: pointer;
+}
+
+.technician-badge button:hover {
+    color: #5d3d5f;
+}
+
+.technician-empty {
+    margin-top: 4px;
+}
+
+.technician-select {
+    font-size: 11px;
+    padding: 2px 8px;
+}
+
+.commission-info {
+    font-size: 10px;
+    color: #28a745;
+    margin-top: 4px;
+}
+
+/* Technician Selection Popup */
+.technician-selection-popup {
+    padding: 16px;
+}
+
+.technician-selection-popup .search-box {
+    margin-bottom: 16px;
+}
+
+.technician-selection-popup .technician-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.technician-selection-popup .technician-item {
+    cursor: pointer;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+}
+
+.technician-selection-popup .technician-item:hover {
+    background-color: #f8f9fa;
+    border-color: #875a7b;
+}
+
+.technician-selection-popup .technician-item.selected {
+    background-color: #f0e6ed;
+    border-color: #875a7b;
+    border-width: 2px;
+}
+
+.technician-selection-popup .technician-item .fa-check-circle {
+    font-size: 20px;
+    color: #28a745;
+}

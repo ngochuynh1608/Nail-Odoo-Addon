@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Button lớn chọn thợ mặc định - có thể ẩn nếu không cần -->
+    <!-- <t t-name="pos_commission_nail.ProductScreen" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension" owl="1">
+        <xpath expr="//ActionpadWidget" position="before">
+            <div class="technician-btn-container d-flex gap-2 mb-2" t-if="pos.technicians and pos.technicians.length > 0">
+                <button class="btn btn-lg o_select_technician_button flex-fill"
+                        t-att-class="pos.get_order() and pos.get_order().default_technician_id ? 'btn-success' : 'btn-primary'"
+                        t-on-click="() => pos.selectDefaultTechnician()">
+                    <i class="fa fa-user-plus me-1"/>
+                    <t t-if="pos.get_order() and pos.get_order().default_technician_id">
+                        <t t-esc="pos.technicians.find(t => t.id === pos.get_order().default_technician_id)?.name || 'Thợ mặc định'"/>
+                    </t>
+                    <t t-else="">
+                        Chọn Thợ
+                    </t>
+                </button>
+            </div>
+        </xpath>
+    </t> -->
+
+    <!-- Show technician on orderlines -->
+    <t t-name="pos_commission_nail.Orderline" t-inherit="point_of_sale.Orderline" t-inherit-mode="extension" owl="1">
+        <xpath expr="//ul[hasclass('info-list')]" position="inside">
+            <t t-set="originalLine" t-value="props.originalLine"/>
+            <t t-set="techId" t-value="line.technician_id"/>
+            <t t-set="techName" t-value="line.technician_name"/>
+            <t t-set="isReceipt" t-value="props.basic_receipt"/>
+            <li class="technician-select-container mt-1">
+                <!-- In receipt: ALWAYS show technician name as plain text (no button) -->
+                <!-- Check if basic_receipt is true and we have technician info -->
+                <t t-if="props.basic_receipt and techId and techName">
+                    <span style="font-size: 11px; color: #28a745; font-weight: bold; display: inline-block;">
+                        <i class="fa fa-user me-1"/>
+                        <span t-esc="techName"/>
+                    </span>
+                </t>
+                <!-- In POS: show button to select technician (only if NOT receipt) -->
+                <t t-if="props.basic_receipt !== true">
+                    <button class="btn btn-sm technician-select-btn"
+                            t-att-class="techId ? 'btn-success' : 'btn-primary'"
+                            t-on-click="() => pos.selectTechnicianForLine(originalLine || line)">
+                        <i class="fa fa-user me-1"/>
+                        <t t-if="techId and techName">
+                            <span t-esc="techName"/>
+                        </t>
+                        <t t-else="">
+                            <span>Chọn thợ</span>
+                        </t>
+                    </button>
+                </t>
+            </li>
+            <li t-if="techId and (line.commission_amount or line.tip_amount)" 
+                 class="commission-info mt-1"
+                 style="font-size: 10px; color: #28a745;">
+                <t t-set="tipAmount" t-value="line.tip_amount || 0"/>
+                <t t-if="line.commission_amount">
+                    <span>Hoa hồng: </span>
+                    <span t-esc="formatCurrency(line.commission_amount)"/>
+                    <span t-if="line.commission_rate"> (<t t-esc="line.commission_rate"/>%)</span>
+                </t>
+                <t t-if="tipAmount > 0">
+                    <span t-if="line.commission_amount"> | </span>
+                    <span>Tip: </span>
+                    <span t-esc="formatCurrency(tipAmount)"/>
+                </t>
+            </li>
+        </xpath>
+    </t>
+</templates>

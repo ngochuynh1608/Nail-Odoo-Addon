@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Patch OrderSummary to pass original line object to Orderline component -->
+    <t t-name="pos_commission_nail.OrderSummary" t-inherit="point_of_sale.OrderSummary" t-inherit-mode="extension" owl="1">
+        <xpath expr="//Orderline[@line]" position="attributes">
+            <!-- Add originalLine prop to pass the original line object -->
+            <attribute name="originalLine">line</attribute>
+        </xpath>
+    </t>
+</templates>

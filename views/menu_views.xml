@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_nail_self_checkin_page" model="ir.actions.act_url">
+        <field name="name">Self Check-in (Tablet)</field>
+        <field name="url">/nail/self_checkin</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_nail_management_root"
+              name="Nail Management"
+              sequence="85"
+              groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user">
+        <menuitem id="menu_nail_booking"
+                  name="Booking / Đặt lịch"
+                  action="action_nail_booking_list"
+                  sequence="1"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        <menuitem id="menu_nail_booking_popup"
+                  name="Thêm booking"
+                  action="action_nail_booking_form_popup"
+                  sequence="2"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        <menuitem id="menu_nail_checkin"
+                  name="Check-in tại quầy"
+                  action="action_nail_checkin_wizard"
+                  sequence="3"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        <menuitem id="menu_nail_self_checkin"
+                  name="Self Check-in (Tablet)"
+                  action="action_nail_self_checkin_page"
+                  sequence="35"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        <menuitem id="menu_nail_queue_board"
+                  name="Bảng hàng chờ (Queue)"
+                  action="action_nail_queue_board"
+                  sequence="4"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        <menuitem id="menu_nail_technicians"
+                  name="Quản lý thợ"
+                  action="action_nail_technicians"
+                  sequence="10"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        <menuitem id="menu_nail_commission"
+                  name="Nail Commission"
+                  sequence="20"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user">
+            <menuitem id="menu_pos_commission_rules"
+                      name="Commission Rules"
+                      action="action_pos_commission_rule"
+                      sequence="10"
+                      groups="base.group_user,point_of_sale.group_pos_manager"/>
+            <menuitem id="menu_pos_technician_commission"
+                      name="Commission Reports"
+                      action="action_pos_technician_commission"
+                      sequence="20"
+                      groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        </menuitem>
+        <menuitem id="menu_nail_reports"
+                  name="Báo cáo"
+                  sequence="40"
+                  groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user">
+            <menuitem id="menu_nail_general_reports"
+                      name="Báo cáo tổng hợp"
+                      action="action_pos_technician_commission"
+                      sequence="10"
+                      groups="base.group_user,point_of_sale.group_pos_manager,point_of_sale.group_pos_user"/>
+        </menuitem>
+        <menuitem id="menu_nail_payroll"
+                  name="Bảng lương"
+                  action="action_nail_payroll_list"
+                  sequence="30"
+                  groups="base.group_user"/>
+        <menuitem id="menu_nail_payroll_wizard"
+                  name="Tạo bảng lương"
+                  action="action_nail_payroll_wizard"
+                  sequence="31"
+                  groups="base.group_user"/>
+    </menuitem>
+</odoo>

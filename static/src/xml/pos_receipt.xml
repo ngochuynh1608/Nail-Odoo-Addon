@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Add TIP to receipt -->
+    <t t-name="pos_commission_nail.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+        <!-- Add tip after total, before rounding -->
+        <xpath expr="//div[@class='pos-receipt-amount receipt-total']" position="after">
+            <t t-if="props.data.show_tip and props.data.total_tip">
+                <div class="pos-receipt-amount receipt-tip">
+                    Tip
+                    <span t-esc="props.formatCurrency(props.data.total_tip)" class="pos-receipt-right-align"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+    <!-- Show tip on each line if exists - add after OrderWidget -->
+    <t t-name="pos_commission_nail.OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension" owl="1">
+        <!-- Add tip info after OrderWidget, before tax section -->
+        <xpath expr="//OrderWidget" position="after">
+            <t t-if="!props.basic_receipt">
+                <t t-foreach="props.data.orderlines" t-as="orderline" t-key="orderline_index">
+                    <t t-if="orderline.tip_amount and orderline.tip_amount > 0">
+                        <div class="pos-receipt-line-tip" style="font-size: 11px; color: #666; padding-left: 10px; margin-top: 2px;">
+                            <span t-esc="orderline.productName"/> - Tip: <span t-esc="props.formatCurrency(orderline.tip_amount)"/>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_config_form_commission" model="ir.ui.view">
+        <field name="name">pos.config.form.commission</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Commission Settings" name="commission_settings_group">
+                    <group>
+                        <field name="require_technician"/>
+                        <field name="commission_include_tip"/>
+                        <field name="commission_rounding"/>
+                    </group>
+                </group>
+                <group string="Danh sách thợ" name="technician_list_group">
+                    <field name="technician_ids" widget="many2many_tags" nolabel="1"
+                           options="{'no_create': True, 'no_open': True}"
+                           placeholder="Chọn thợ cho cửa hàng này (để trống = tất cả thợ có is_technician=True)"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

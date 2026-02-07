@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_commission_rule_tree" model="ir.ui.view">
+        <field name="name">pos.commission.rule.tree</field>
+        <field name="model">pos.commission.rule</field>
+        <field name="arch" type="xml">
+            <list string="Commission Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="category_id"/>
+                <field name="commission_type"/>
+                <field name="value"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pos_commission_rule_form" model="ir.ui.view">
+        <field name="name">pos.commission.rule.form</field>
+        <field name="model">pos.commission.rule</field>
+        <field name="arch" type="xml">
+            <form string="Commission Rule">
+                <header>
+                    <field name="active" widget="boolean_toggle"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group string="Điều kiện áp dụng">
+                        <group>
+                            <field name="product_id" 
+                                   options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="category_id"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <group string="Commission">
+                        <group>
+                            <field name="commission_type"/>
+                            <field name="value"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Override theo thợ" name="technician_overrides">
+                            <field name="technician_override_ids">
+                                <list editable="bottom">
+                                    <field name="technician_id"/>
+                                    <field name="commission_type"/>
+                                    <field name="value"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Ghi chú" name="notes">
+                            <field name="note" placeholder="Ghi chú về rule này..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pos_commission_rule_search" model="ir.ui.view">
+        <field name="name">pos.commission.rule.search</field>
+        <field name="model">pos.commission.rule</field>
+        <field name="arch" type="xml">
+            <search string="Commission Rules">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="category_id"/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Inactive" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Product" name="group_product" context="{'group_by': 'product_id'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_commission_rule" model="ir.actions.act_window">
+        <field name="name">Commission Rules</field>
+        <field name="res_model">pos.commission.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'default_active': True}</field>
+    </record>
+</odoo>

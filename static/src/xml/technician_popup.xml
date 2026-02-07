@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_commission_nail.TechnicianSelectionPopup" owl="1">
+        <Dialog size="'md'" title="props.title">
+            <div class="technician-selection-popup">
+                <div class="search-box mb-3">
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        placeholder="Tìm thợ..."
+                        t-model="state.searchText"
+                        autofocus="autofocus"/>
+                </div>
+                
+                <div class="technician-list">
+                    <t t-foreach="filteredTechnicians" t-as="technician" t-key="technician.id">
+                        <div 
+                            class="technician-item d-flex align-items-center p-2 mb-2"
+                            t-att-class="{'selected': isSelected(technician)}"
+                            t-on-click.stop="(ev) => selectTechnician(technician)"
+                            style="cursor: pointer; border: 1px solid #ddd; border-radius: 4px; transition: all 0.2s;">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold" t-esc="technician.name"/>
+                                <div class="text-muted small" t-if="technician.barcode">
+                                    <t t-esc="technician.barcode"/>
+                                </div>
+                            </div>
+                            <div class="ms-2">
+                                <i class="fa fa-check-circle text-success" 
+                                   t-if="isSelected(technician)"
+                                   style="font-size: 20px;"/>
+                            </div>
+                        </div>
+                    </t>
+                    
+                    <div t-if="filteredTechnicians.length === 0" class="text-center text-muted p-4">
+                        Không tìm thấy thợ nào
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button class="btn btn-secondary" t-on-click="cancel">
+                        Hủy
+                    </button>
+                    <button 
+                        class="btn btn-primary"
+                        t-att-disabled="!state.selectedTechnician"
+                        t-on-click="confirm">
+                        Xác nhận
+                    </button>
+                </div>
+            </div>
+        </Dialog>
+    </t>
+</templates>

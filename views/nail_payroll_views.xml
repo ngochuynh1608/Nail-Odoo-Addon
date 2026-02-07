@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Payroll List View -->
+    <record id="view_nail_payroll_list" model="ir.ui.view">
+        <field name="name">nail.payroll.list</field>
+        <field name="model">nail.payroll</field>
+        <field name="arch" type="xml">
+            <list string="Bảng lương" create="0">
+                <field name="date_range" string="Thời gian (Từ ngày - Đến ngày)"/>
+                <field name="payment_status" string="Trạng thái chi trả" widget="badge"
+                       decoration-success="state == 'paid'"
+                       decoration-info="state in ['confirmed', 'calculated']"
+                       decoration-warning="state == 'draft'"/>
+                <field name="total_amount" string="Số tiền" sum="Tổng"/>
+                <field name="paid_amount" string="Đã trả" sum="Tổng"/>
+                <field name="remaining_amount" string="Còn lại" sum="Tổng"/>
+                <field name="note" string="Ghi chú"/>
+                <field name="state" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Payroll Form View -->
+    <record id="view_nail_payroll_form" model="ir.ui.view">
+        <field name="name">nail.payroll.form</field>
+        <field name="model">nail.payroll</field>
+        <field name="arch" type="xml">
+            <form string="Bảng lương">
+                <header>
+                    <button name="action_calculate" string="Tính lương" type="object" 
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Xác nhận" type="object" 
+                            class="oe_highlight" invisible="state != 'calculated'"/>
+                    <button name="action_set_to_paid" string="Đánh dấu đã thanh toán" type="object" 
+                            invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,calculated,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_open_payroll_lines">
+                            <field name="line_ids" widget="statinfo" string="Thợ"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="date_range" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="total_commission" readonly="1"/>
+                            <field name="total_tip" readonly="1"/>
+                            <field name="total_bonus" readonly="1"/>
+                            <field name="total_amount" readonly="1"/>
+                            <field name="paid_amount"/>
+                            <field name="remaining_amount" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" placeholder="Nhập ghi chú..." nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Chi tiết từng thợ trong kỳ" name="lines">
+                            <field name="line_ids" nolabel="1">
+                                <list string="Chi tiết từng thợ" editable="bottom">
+                                    <field name="technician_id" required="1"/>
+                                    <field name="technician_name" readonly="1"/>
+                                    <field name="commission_amount" readonly="1" sum="Tổng commission"/>
+                                    <field name="tip_amount" readonly="1" sum="Tổng tip"/>
+                                    <field name="bonus_amount" sum="Tổng thưởng"/>
+                                    <field name="total_amount" readonly="1" sum="Tổng tiền"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Payroll Search View -->
+    <record id="view_nail_payroll_search" model="ir.ui.view">
+        <field name="name">nail.payroll.search</field>
+        <field name="model">nail.payroll</field>
+        <field name="arch" type="xml">
+            <search string="Bảng lương">
+                <field name="name" string="Tên bảng lương"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <separator/>
+                <filter string="Lập bảng" name="draft" domain="[('state', 'in', ['draft', 'calculated', 'confirmed'])]"/>
+                <filter string="Đã chi trả" name="paid" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                        <filter string="Tháng này" name="this_month" 
+                        domain="[('date_from', '>=', (context_today().strftime('%Y-%m-01')))]"/>
+                        <filter string="Tháng trước" name="last_month" 
+                        domain="[('date_from', '&gt;=', (context_today().replace(day=1) - relativedelta(months=1)).strftime('%Y-%m-01')), ('date_from', '&lt;', context_today().strftime('%Y-%m-01'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Payroll List Action -->
+    <record id="action_nail_payroll_list" model="ir.actions.act_window">
+        <field name="name">Bảng lương</field>
+        <field name="res_model">nail.payroll</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_nail_payroll_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Chưa có bảng lương nào.</p>
+            <p>Nhấn <strong>Tạo bảng lương</strong> trong menu để tạo bảng lương mới theo kỳ (tuần/tháng).</p>
+        </field>
+    </record>
+
+    <!-- Payroll Line Action -->
+    <record id="action_nail_payroll_line" model="ir.actions.act_window">
+        <field name="name">Chi tiết lương</field>
+        <field name="res_model">nail.payroll.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{}</field>
+    </record>
+
+    <!-- Wizard Form View -->
+    <record id="view_nail_payroll_wizard_form" model="ir.ui.view">
+        <field name="name">nail.payroll.wizard.form</field>
+        <field name="model">nail.payroll.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Tạo bảng lương">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="quick_select" widget="radio" 
+                                   options="{'horizontal': true}"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Tạo bảng lương" name="action_create_payroll" 
+                            type="object" class="btn-primary"/>
+                    <button string="Hủy" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Action -->
+    <record id="action_nail_payroll_wizard" model="ir.actions.act_window">
+        <field name="name">Tạo bảng lương</field>
+        <field name="res_model">nail.payroll.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

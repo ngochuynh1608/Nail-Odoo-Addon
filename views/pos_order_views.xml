@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_order_form_commission" model="ir.ui.view">
+        <field name="name">pos.order.form.commission</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lines']//list" position="inside">
+                <field name="technician_id" optional="show"/>
+                <field name="tip_amount" optional="show"/>
+                <field name="commission_rate" optional="show"/>
+                <field name="commission_amount" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_pos_order_line_commission" model="ir.ui.view">
+        <field name="name">pos.order.line.commission</field>
+        <field name="model">pos.order.line</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_line"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='price_subtotal']" position="after">
+                <field name="technician_id" optional="show"/>
+                <field name="tip_amount" optional="show"/>
+                <field name="commission_amount" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
